@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Perfil del usuario</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+<div class="container">
+  <div class="card profile-card">
+
+    <h2>Perfil del usuario</h2>
+
+    <div class="profile-info">
+      <p><strong>Cédula:</strong> <span id="perfilCedula"></span></p>
+      <p><strong>Nombre:</strong> <span id="perfilNombre"></span></p>
+      <p><strong>Correo:</strong> <span id="perfilCorreo"></span></p>
+    </div>
+
+    <div class="profile-section">
+      <h3>Firma registrada</h3>
+      <img id="perfilFirma" alt="Firma registrada">
+    </div>
+
+    <div class="profile-section">
+      <h3>Rostro registrado</h3>
+      <img id="perfilRostro" alt="Rostro registrado">
+    </div>
+
+    <div class="profile-section">
+      <h3>Voz registrada</h3>
+      <audio id="perfilVoz" controls></audio>
+    </div>
+
+    <div class="profile-buttons">
+      <a href="transaccion.html" class="btn primary">Ejecutar transacción</a>
+      <a href="index.html" class="btn secondary" id="logoutBtn">Cerrar sesión</a>
+    </div>
+
+    <div class="profile-section">
+      <h3>Historial de transacciones</h3>
+      <div id="transactionsContainer" class="transactions-container"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/perfil.js"></script>
+
+</body>
+</html>

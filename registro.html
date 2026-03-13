@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de usuario</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <div class="container">
+    <div class="card register-card">
+      <h2>Registro de usuario</h2>
+      <p class="subtitle">
+        Complete el proceso de enrolamiento con sus datos, firma, rostro y voz.
+      </p>
+
+      <form id="registerForm">
+
+        <div class="form-group">
+          <label for="cedula">Cédula</label>
+          <input type="text" id="cedula" required>
+        </div>
+
+        <div class="form-group">
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" required>
+        </div>
+
+        <div class="form-group">
+          <label for="correo">Correo electrónico</label>
+          <input type="email" id="correo" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" required>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirmar contraseña</label>
+          <input type="password" id="confirmPassword" required>
+        </div>
+
+        <div class="form-group">
+          <label>Firma digital</label>
+          <canvas id="signatureCanvas" width="500" height="200"></canvas>
+
+          <div class="signature-buttons">
+            <button type="button" class="btn secondary small-btn" id="clearSignature">
+              Limpiar firma
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Captura de rostro</label>
+          <div class="advice-box">
+            Tome la fotografía en un lugar claro, con buena iluminación y con el rostro completamente visible.
+          </div>
+
+          <video id="video" autoplay playsinline></video>
+          <canvas id="faceCanvas" width="500" height="300" style="display: none;"></canvas>
+
+          <div class="capture-buttons">
+            <button type="button" class="btn secondary small-btn" id="startCameraBtn">
+              Activar cámara
+            </button>
+            <button type="button" class="btn primary small-btn" id="captureFaceBtn">
+              Capturar rostro
+            </button>
+          </div>
+
+          <img id="facePreview" alt="Vista previa del rostro" style="display: none;">
+        </div>
+
+        <div class="form-group">
+          <label>Grabación de voz</label>
+          <div class="advice-box">
+            Realice la grabación en un lugar con poco ruido para obtener una muestra de voz más clara. Hable de forma natural y clara durante la grabación. La frase es "Este es mi registro de voz"
+          </div>
+
+          <div class="capture-buttons">
+            <button type="button" class="btn secondary small-btn" id="startRecordingBtn">
+              Iniciar grabación
+            </button>
+            <button type="button" class="btn primary small-btn" id="stopRecordingBtn">
+              Detener grabación
+            </button>
+          </div>
+
+          <audio id="audioPreview" controls style="display: none;"></audio>
+        </div>
+
+        <button type="submit" class="btn primary">Guardar registro</button>
+
+      </form>
+    </div>
+  </div>
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script src="js/registro.js"></script>
+</body>
+</html>

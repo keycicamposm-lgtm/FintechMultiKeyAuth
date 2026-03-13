@@ -1,0 +1,268 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #0f172a, #1e3a8a);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1e293b;
+}
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+  padding: 20px;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+}
+
+.home-card {
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.home-card h1 {
+  font-size: 2.4rem;
+  color: #0f172a;
+  margin-bottom: 15px;
+}
+
+.subtitle {
+  font-size: 1rem;
+  color: #475569;
+  line-height: 1.6;
+  margin-bottom: 30px;
+}
+
+.button-group {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  text-decoration: none;
+  padding: 14px 24px;
+  border-radius: 12px;
+  font-weight: bold;
+  transition: 0.3s ease;
+  display: inline-block;
+  min-width: 180px;
+  text-align: center;
+}
+
+.btn.primary {
+  background-color: #1d4ed8;
+  color: white;
+}
+
+.btn.primary:hover {
+  background-color: #1e40af;
+}
+
+.btn.secondary {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+
+.btn.secondary:hover {
+  background-color: #cbd5e1;
+}
+
+
+
+/*login styles*/
+
+.login-card{
+  max-width: 420px;
+  margin: auto;
+}
+
+.form-group{
+  margin-bottom: 18px;
+  text-align: left;
+}
+
+.form-group label{
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 5px;
+}
+
+.form-group input{
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+}
+
+button{
+  width: 100%;
+  margin-top: 10px;
+}
+
+.register-link{
+  margin-top: 15px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+/*registro styles*/
+.register-card {
+  max-width: 700px;
+  margin: auto;
+}
+
+#signatureCanvas {
+  width: 100%;
+  max-width: 100%;
+  height: 200px;
+  border: 2px solid #cbd5e1;
+  border-radius: 12px;
+  background-color: white;
+  cursor: crosshair;
+  display: block;
+}
+
+.signature-buttons {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.small-btn {
+  width: auto;
+  min-width: 140px;
+  padding: 10px 16px;
+}
+
+.advice-box {
+  background-color: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #9a3412;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  line-height: 1.5;
+  font-size: 0.95rem;
+}
+
+#video {
+  width: 100%;
+  max-width: 100%;
+  height: 300px;
+  background: #000;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+  object-fit: cover;
+}
+
+#facePreview {
+  width: 100%;
+  max-width: 300px;
+  margin-top: 12px;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+  display: block;
+}
+
+.capture-buttons {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#audioPreview {
+  margin-top: 12px;
+  width: 100%;
+}
+
+/**Perfil styles*/
+.profile-card{
+  max-width:700px;
+  margin:auto;
+}
+
+.profile-info{
+  margin-bottom:25px;
+  line-height:1.8;
+}
+
+.profile-section{
+  margin-top:25px;
+}
+
+.profile-section img{
+  width:100%;
+  max-width:300px;
+  border-radius:10px;
+  border:2px solid #cbd5e1;
+  margin-top:10px;
+}
+
+.profile-buttons{
+  margin-top:30px;
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+}
+/*transaction styles*/
+.transaction-card {
+  max-width: 700px;
+  margin: auto;
+}
+/*Authentication styles*/
+.auth-card{
+ max-width:700px;
+ margin:auto;
+}
+
+#authVideo{
+ width:100%;
+ max-width:500px;
+ height:300px;
+ background:black;
+ border-radius:10px;
+ margin-top:10px;
+}
+
+#authFacePreview{
+ width:300px;
+ margin-top:10px;
+ border-radius:10px;
+}
+/*perfil*/
+.transactions-container {
+  margin-top: 15px;
+  display: grid;
+  gap: 15px;
+}
+
+.transaction-item {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 16px;
+  line-height: 1.7;
+}
+
+.empty-transactions {
+  background: #f8fafc;
+  border: 1px dashed #94a3b8;
+  border-radius: 12px;
+  padding: 16px;
+  color: #475569;
+}

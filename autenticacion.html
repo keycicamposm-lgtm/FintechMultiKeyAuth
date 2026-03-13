@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Autenticación de transacción</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+<div class="container">
+  <div class="card auth-card">
+
+    <h2>Autenticación de seguridad</h2>
+
+    <p class="subtitle">
+      Para aprobar la transacción el sistema requiere validación biométrica.
+    </p>
+
+    <div id="authInfo"></div>
+
+    <div class="form-group">
+
+      <label>Confirmar firma</label>
+      <canvas id="authSignatureCanvas" width="500" height="200"></canvas>
+
+      <button id="clearAuthSignature" class="btn secondary small-btn">
+        Limpiar firma
+      </button>
+
+    </div>
+
+    <div class="form-group">
+
+      <label>Capturar rostro</label>
+
+      <video id="authVideo" autoplay></video>
+
+      <button id="startAuthCamera" class="btn secondary small-btn">
+        Activar cámara
+      </button>
+
+      <button id="captureAuthFace" class="btn primary small-btn">
+        Capturar rostro
+      </button>
+
+      <img id="authFacePreview">
+
+    </div>
+
+    <div class="form-group" id="voiceSection">
+
+      <label>Confirmar voz</label>
+
+      <button id="startAuthVoice" class="btn secondary small-btn">
+        Grabar voz
+      </button>
+
+      <button id="stopAuthVoice" class="btn primary small-btn">
+        Detener grabación
+      </button>
+
+      <audio id="authVoicePreview" controls></audio>
+
+    </div>
+
+    <button id="validateAuth" class="btn primary">
+      Validar autenticación
+    </button>
+
+  </div>
+</div>
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script src="js/autenticacion.js"></script>
+
+</body>
+</html>

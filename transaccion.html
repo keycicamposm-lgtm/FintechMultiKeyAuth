@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ejecutar transacción</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <div class="container">
+    <div class="card transaction-card">
+      <h2>Ejecutar transacción bancaria</h2>
+      <p class="subtitle">
+        Ingrese los datos de la operación. Luego el sistema validará el nivel de seguridad requerido.
+      </p>
+
+      <div class="profile-info">
+        <p><strong>Usuario:</strong> <span id="txNombreUsuario"></span></p>
+        <p><strong>Cédula:</strong> <span id="txCedulaUsuario"></span></p>
+      </div>
+
+      <form id="transactionForm">
+
+        <div class="form-group">
+          <label for="cuentaDestino">Cuenta destino</label>
+          <input type="text" id="cuentaDestino" required>
+        </div>
+
+        <div class="form-group">
+          <label for="monto">Monto</label>
+          <input type="number" id="monto" min="1" required>
+        </div>
+
+        <div class="form-group">
+          <label for="descripcion">Descripción</label>
+          <input type="text" id="descripcion" required>
+        </div>
+
+        <div class="advice-box">
+          Política del sistema:
+          <br>
+          - Transacciones hasta ₡100000: autenticación estándar.
+          <br>
+          - Transacciones mayores a ₡100000: autenticación reforzada.
+        </div>
+
+        <button type="submit" class="btn primary">Continuar transacción</button>
+      </form>
+
+      <div class="profile-buttons">
+        <a href="perfil.html" class="btn secondary">Volver al perfil</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/transaccion.js"></script>
+</body>
+</html>
