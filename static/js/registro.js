@@ -27,6 +27,8 @@ let audioChunks = [];
 let recordedVoiceData = null;
 let currentAudioStream = null;
 
+let faceModelsLoaded = false;
+
 ctx.fillStyle = "white";
 ctx.fillRect(0, 0, canvas.width, canvas.height);
 ctx.strokeStyle = "black";
@@ -34,24 +36,39 @@ ctx.lineWidth = 2;
 ctx.lineCap = "round";
 
 async function loadFaceApiModels() {
-  await faceapi.nets.tinyFaceDetector.loadFromUri("./models");
-  await faceapi.nets.faceLandmark68Net.loadFromUri("./models");
-  await faceapi.nets.faceRecognitionNet.loadFromUri("./models");
+  if (faceModelsLoaded) return;
+
+  await faceapi.nets.tinyFaceDetector.loadFromUri("/static/models");
+  await faceapi.nets.faceLandmark68Net.loadFromUri("/static/models");
+  await faceapi.nets.faceRecognitionNet.loadFromUri("/static/models");
+
+  faceModelsLoaded = true;
+  console.log("Modelos faciales cargados correctamente.");
 }
 
-async function getFaceDescriptorFromDataUrl(dataUrl) {
-  const img = await faceapi.fetchImage(dataUrl);
+async function getFaceDescriptorFromCanvas(canvasElement) {
+  const attempts = [
+    new faceapi.TinyFaceDetectorOptions({ inputSize: 512, scoreThreshold: 0.1 }),
+    new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.1 }),
+    new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.1 })
+  ];
 
-  const detection = await faceapi
-    .detectSingleFace(img, new faceapi.TinyFaceDetectorOptions())
-    .withFaceLandmarks()
-    .withFaceDescriptor();
+  for (const options of attempts) {
+    console.log("Intentando detección con:", options);
 
-  if (!detection) {
-    throw new Error("No se detectó un rostro válido en la captura.");
+    const detection = await faceapi
+      .detectSingleFace(canvasElement, options)
+      .withFaceLandmarks()
+      .withFaceDescriptor();
+
+    console.log("Resultado detection:", detection);
+
+    if (detection) {
+      return Array.from(detection.descriptor);
+    }
   }
 
-  return Array.from(detection.descriptor);
+  throw new Error("No se detectó un rostro válido en la captura. Verifique iluminación, encuadre y distancia.");
 }
 
 function getMousePosition(event) {
@@ -104,9 +121,10 @@ startCameraBtn.addEventListener("click", async () => {
     });
 
     video.srcObject = cameraStream;
+    console.log("Cámara activada correctamente.");
   } catch (error) {
     alert("No se pudo acceder a la cámara.");
-    console.error(error);
+    console.error("Error al activar cámara:", error);
   }
 });
 
@@ -117,21 +135,35 @@ captureFaceBtn.addEventListener("click", async () => {
       return;
     }
 
+    if (video.videoWidth === 0 || video.videoHeight === 0) {
+      alert("La cámara aún no está lista. Espere un momento e inténtelo de nuevo.");
+      return;
+    }
+
+    // Usa el tamaño real del video
+    faceCanvas.width = video.videoWidth;
+    faceCanvas.height = video.videoHeight;
+
     faceCtx.drawImage(video, 0, 0, faceCanvas.width, faceCanvas.height);
     capturedFaceData = faceCanvas.toDataURL("image/png");
 
     facePreview.src = capturedFaceData;
     facePreview.style.display = "block";
 
-    await loadFaceApiModels();
-    capturedFaceDescriptor = await getFaceDescriptorFromDataUrl(capturedFaceData);
+    console.log("Imagen capturada correctamente");
 
-    alert("Rostro capturado y descriptor facial generado correctamente.");
+    await loadFaceApiModels();
+    console.log("Modelos cargados correctamente");
+
+    capturedFaceDescriptor = await getFaceDescriptorFromCanvas(faceCanvas);
+    console.log("Descriptor facial generado:", capturedFaceDescriptor);
+
+    alert("Rostro capturado correctamente.");
   } catch (error) {
     capturedFaceData = null;
     capturedFaceDescriptor = null;
-    alert(error.message || "No se pudo procesar el rostro.");
-    console.error(error);
+    console.error("Error real al capturar rostro:", error);
+    alert("Error al procesar el rostro. Revise la consola.");
   }
 });
 
@@ -158,6 +190,7 @@ startRecordingBtn.addEventListener("click", async () => {
         recordedVoiceData = reader.result;
         audioPreview.src = recordedVoiceData;
         audioPreview.style.display = "block";
+        console.log("Voz grabada correctamente.");
       };
 
       reader.readAsDataURL(audioBlob);
@@ -171,7 +204,7 @@ startRecordingBtn.addEventListener("click", async () => {
     alert("Grabación iniciada.");
   } catch (error) {
     alert("No se pudo acceder al micrófono.");
-    console.error(error);
+    console.error("Error al activar micrófono:", error);
   }
 });
 
@@ -209,8 +242,15 @@ form.addEventListener("submit", async function (e) {
     return;
   }
 
-  if (!capturedFaceData || !capturedFaceDescriptor) {
-    alert("Debe capturar el rostro correctamente.");
+  if (!capturedFaceData) {
+    alert("Debe capturar el rostro.");
+    return;
+  }
+
+  if (!capturedFaceDescriptor) {
+    console.log("capturedFaceData existe:", !!capturedFaceData);
+    console.log("capturedFaceDescriptor existe:", capturedFaceDescriptor);
+    alert("Se capturó la imagen, pero no se generó el descriptor facial. Revise la consola.");
     return;
   }
 
@@ -219,35 +259,44 @@ form.addEventListener("submit", async function (e) {
     return;
   }
 
-  const users = JSON.parse(localStorage.getItem("users")) || [];
-  const existeCedula = users.some(user => user.cedula === cedula);
-
-  if (existeCedula) {
-    alert("Ya existe un usuario registrado con esa cédula.");
-    return;
-  }
-
   const firmaData = canvas.toDataURL("image/png");
 
-  const nuevoUsuario = {
+  const payload = {
     cedula: cedula,
     nombre: nombre,
     correo: correo,
     password: password,
     firma: firmaData,
     rostro: capturedFaceData,
-    rostroDescriptor: capturedFaceDescriptor,
     voz: recordedVoiceData
   };
 
-  users.push(nuevoUsuario);
-  localStorage.setItem("users", JSON.stringify(users));
-  localStorage.setItem("loggedUser", JSON.stringify(nuevoUsuario));
+  try {
+    const response = await fetch("/api/registro", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
 
-  if (cameraStream) {
-    cameraStream.getTracks().forEach(track => track.stop());
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      alert(result.message || "No se pudo registrar el usuario.");
+      return;
+    }
+
+    localStorage.setItem("loggedUser", JSON.stringify(result.usuario));
+
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(track => track.stop());
+    }
+
+    alert("Usuario registrado correctamente.");
+    window.location.href = "/perfil";
+  } catch (error) {
+    console.error("Error conectando con el servidor:", error);
+    alert("Error conectando con el servidor.");
   }
-
-  alert("Usuario registrado correctamente.");
-  window.location.href = "perfil.html";
 });

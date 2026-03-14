@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FintechMultiKeyAuth</title>
-  <link rel="stylesheet" href="css/styles.css">
-</head>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}"></head>
 <body>
 
   <div class="container">
@@ -17,11 +16,11 @@
       </p>
 
       <div class="button-group">
-        <a href="login.html" class="btn primary">Iniciar sesión</a>
-        <a href="registro.html" class="btn secondary">Registrarse</a>
+        <a href="http://127.0.0.1:5000/login" class="btn primary">Iniciar sesión</a>
+        <a href="http://127.0.0.1:5000/registro" class="btn secondary">Registrarse</a>
       </div>
     </div>
   </div>
-
+<script src="{{ url_for('static', filename='js/registro.js') }}"></script>
 </body>
 </html>

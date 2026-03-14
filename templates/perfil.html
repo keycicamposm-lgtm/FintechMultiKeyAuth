@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <title>Perfil del usuario</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
-
 <body>
 
 <div class="container">
@@ -17,6 +16,8 @@
       <p><strong>Cédula:</strong> <span id="perfilCedula"></span></p>
       <p><strong>Nombre:</strong> <span id="perfilNombre"></span></p>
       <p><strong>Correo:</strong> <span id="perfilCorreo"></span></p>
+      <p><strong>Número de cuenta:</strong> <span id="perfilCuenta"></span></p>
+      <p><strong>Saldo:</strong> ₡<span id="perfilSaldo"></span></p>
     </div>
 
     <div class="profile-section">
@@ -35,8 +36,8 @@
     </div>
 
     <div class="profile-buttons">
-      <a href="transaccion.html" class="btn primary">Ejecutar transacción</a>
-      <a href="index.html" class="btn secondary" id="logoutBtn">Cerrar sesión</a>
+      <a href="/transaccion" class="btn primary">Ejecutar transacción</a>
+      <a href="/" class="btn secondary" id="logoutBtn">Cerrar sesión</a>
     </div>
 
     <div class="profile-section">
@@ -47,7 +48,6 @@
   </div>
 </div>
 
-<script src="js/perfil.js"></script>
-
+<script src="{{ url_for('static', filename='js/perfil.js') }}"></script>
 </body>
 </html>

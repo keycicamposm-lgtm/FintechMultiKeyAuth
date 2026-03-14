@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Autenticación de transacción</title>
-  <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 
 <body>
@@ -72,6 +72,7 @@
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 <script src="js/autenticacion.js"></script>
+<script src="{{ url_for('static', filename='js/registro.js') }}"></script>
 
 </body>
 </html>
