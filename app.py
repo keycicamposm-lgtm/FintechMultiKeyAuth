@@ -161,81 +161,128 @@ def registrar_usuario():
 
 @app.route("/api/transaccion", methods=["POST"])
 def ejecutar_transaccion():
+    try:
+        data = request.get_json()
 
-    data = request.json
+        cuenta_origen = data.get("cuenta_origen")
+        cuenta_destino = data.get("cuenta_destino")
+        monto = float(data.get("monto", 0))
+        descripcion = data.get("descripcion", "").strip()
 
-    cuenta_origen = data["cuenta_origen"]
-    cuenta_destino = data["cuenta_destino"]
-    monto = float(data["monto"])
-    descripcion = data.get("descripcion", "")
+        if not cuenta_origen or not cuenta_destino:
+            return jsonify({"error": "Faltan cuentas de origen o destino."}), 400
 
-    conn = sqlite3.connect("database.db")
-    cursor = conn.cursor()
+        if monto <= 0:
+            return jsonify({"error": "El monto debe ser mayor que cero."}), 400
 
-    # verificar cuenta origen
-    cursor.execute(
-        "SELECT saldo FROM cuentas WHERE numero_cuenta=?",
-        (cuenta_origen,)
-    )
+        if cuenta_origen == cuenta_destino:
+            return jsonify({"error": "No puede transferirse dinero a la misma cuenta."}), 400
 
-    origen = cursor.fetchone()
+        conn = get_db_connection()
+        cursor = conn.cursor()
 
-    if not origen:
-        return jsonify({"error": "Cuenta origen no existe"}), 400
+        # Cuenta origen
+        cursor.execute("""
+            SELECT numero_cuenta, cedula_usuario, saldo, estado
+            FROM cuentas
+            WHERE numero_cuenta = ?
+        """, (cuenta_origen,))
+        origen = cursor.fetchone()
 
-    saldo_origen = origen[0]
+        if not origen:
+            conn.close()
+            return jsonify({"error": "Cuenta origen no existe."}), 400
 
-    if saldo_origen < monto:
-        return jsonify({"error": "Saldo insuficiente"}), 400
+        # Cuenta destino
+        cursor.execute("""
+            SELECT numero_cuenta, cedula_usuario, saldo, estado
+            FROM cuentas
+            WHERE numero_cuenta = ?
+        """, (cuenta_destino,))
+        destino = cursor.fetchone()
 
-    # verificar cuenta destino
-    cursor.execute(
-        "SELECT saldo FROM cuentas WHERE numero_cuenta=?",
-        (cuenta_destino,)
-    )
+        if not destino:
+            conn.close()
+            return jsonify({"error": "Cuenta destino no existe."}), 400
 
-    destino = cursor.fetchone()
+        if origen["estado"] != "ACTIVA":
+            conn.close()
+            return jsonify({"error": "La cuenta origen no está activa."}), 400
 
-    if not destino:
-        return jsonify({"error": "Cuenta destino no existe"}), 400
+        if destino["estado"] != "ACTIVA":
+            conn.close()
+            return jsonify({"error": "La cuenta destino no está activa."}), 400
 
-    saldo_destino = destino[0]
+        saldo_origen = float(origen["saldo"])
+        saldo_destino = float(destino["saldo"])
 
-    nuevo_origen = saldo_origen - monto
-    nuevo_destino = saldo_destino + monto
+        if saldo_origen < monto:
+            conn.close()
+            return jsonify({"error": "Saldo insuficiente."}), 400
 
-    # actualizar cuentas
-    cursor.execute(
-        "UPDATE cuentas SET saldo=? WHERE numero_cuenta=?",
-        (nuevo_origen, cuenta_origen)
-    )
+        nuevo_saldo_origen = saldo_origen - monto
+        nuevo_saldo_destino = saldo_destino + monto
 
-    cursor.execute(
-        "UPDATE cuentas SET saldo=? WHERE numero_cuenta=?",
-        (nuevo_destino, cuenta_destino)
-    )
+        # Actualizar saldos
+        cursor.execute("""
+            UPDATE cuentas
+            SET saldo = ?
+            WHERE numero_cuenta = ?
+        """, (nuevo_saldo_origen, cuenta_origen))
 
-    # registrar transacción
-    cursor.execute("""
-        INSERT INTO transacciones
-        (cuenta_origen, cuenta_destino, monto, descripcion, fecha, estado, tipo_autenticacion)
-        VALUES (?, ?, ?, ?, datetime('now'), ?, ?)
-    """, (
-        cuenta_origen,
-        cuenta_destino,
-        monto,
-        descripcion,
-        "APROBADA",
-        "NINGUNA"
-    ))
+        cursor.execute("""
+            UPDATE cuentas
+            SET saldo = ?
+            WHERE numero_cuenta = ?
+        """, (nuevo_saldo_destino, cuenta_destino))
 
-    conn.commit()
-    conn.close()
+        # Insertar transacción
+        cursor.execute("""
+            INSERT INTO transacciones
+            (cuenta_origen, cuenta_destino, monto, descripcion, fecha, estado, tipo_autenticacion)
+            VALUES (?, ?, ?, ?, datetime('now'), ?, ?)
+        """, (
+            cuenta_origen,
+            cuenta_destino,
+            monto,
+            descripcion,
+            "APROBADA",
+            "NINGUNA"
+        ))
 
-    return jsonify({
-        "mensaje": "Transacción realizada",
-        "saldo_actual": nuevo_origen
-    })
+        # Notificación emisor
+        cursor.execute("""
+            INSERT INTO notificaciones (cedula_usuario, titulo, mensaje)
+            VALUES (?, ?, ?)
+        """, (
+            origen["cedula_usuario"],
+            "Transferencia realizada",
+            f"Se envió ₡{monto:,.0f} a la cuenta {cuenta_destino}."
+        ))
+
+        # Notificación receptor
+        cursor.execute("""
+            INSERT INTO notificaciones (cedula_usuario, titulo, mensaje)
+            VALUES (?, ?, ?)
+        """, (
+            destino["cedula_usuario"],
+            "Transferencia recibida",
+            f"Se recibió ₡{monto:,.0f} desde la cuenta {cuenta_origen}."
+        ))
+
+        conn.commit()
+        conn.close()
+
+        return jsonify({
+            "success": True,
+            "mensaje": "Transacción realizada correctamente.",
+            "saldo_actual": nuevo_saldo_origen
+        }), 200
+
+    except Exception as e:
+        print("ERROR EN /api/transaccion:", e)
+        return jsonify({"error": f"Error interno en transacción: {str(e)}"}), 500
+
 
 @app.route("/api/transacciones/<cuenta>")
 def historial_transacciones(cuenta):
@@ -368,6 +415,87 @@ def obtener_perfil(cedula):
 
     return jsonify({"error": "Usuario no encontrado"}), 404
     
+@app.route("/seguridad")
+def seguridad_page():
+    return render_template("seguridad.html")
+
+@app.route("/historial")
+def historial_page():
+    return render_template("historial.html")
+
+@app.route("/api/solicitar-biometria", methods=["POST"])
+def solicitar_biometria():
+    data = request.json
+    cedula = data.get("cedula")
+    tipo = data.get("tipo")
+
+    if not cedula or not tipo:
+        return jsonify({"error": "Datos incompletos"}), 400
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        INSERT INTO solicitudes_biometricas (cedula, tipo)
+        VALUES (?, ?)
+    """, (cedula, tipo))
+
+    conn.commit()
+    conn.close()
+
+    return jsonify({"mensaje": "Solicitud registrada correctamente"})
+
+@app.route("/api/notificaciones/<cedula>")
+def obtener_notificaciones(cedula):
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            SELECT id, titulo, mensaje, fecha, leida
+            FROM notificaciones
+            WHERE cedula_usuario = ?
+            ORDER BY fecha DESC
+        """, (cedula,))
+
+        rows = cursor.fetchall()
+        conn.close()
+
+        notificaciones = []
+        for row in rows:
+            notificaciones.append({
+                "id": row["id"],
+                "title": row["titulo"],
+                "text": row["mensaje"],
+                "time": row["fecha"],
+                "read": row["leida"]
+            })
+
+        return jsonify(notificaciones), 200
+
+    except Exception as e:
+        return jsonify({"error": f"Error obteniendo notificaciones: {str(e)}"}), 500
+
+
+@app.route("/api/notificaciones/limpiar/<cedula>", methods=["DELETE"])
+def limpiar_notificaciones(cedula):
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            DELETE FROM notificaciones
+            WHERE cedula_usuario = ?
+        """, (cedula,))
+
+        conn.commit()
+        conn.close()
+
+        return jsonify({"success": True, "message": "Notificaciones eliminadas"}), 200
+
+    except Exception as e:
+        return jsonify({"error": f"Error limpiando notificaciones: {str(e)}"}), 500
+
 if __name__ == "__main__":
     init_folders()
     app.run(debug=True)

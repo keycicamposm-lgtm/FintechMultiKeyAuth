@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historial - SecureBank</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="bank-body">
+
+  <div class="bank-layout">
+
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🔐</div>
+        <div>
+          <h2>SecureBank</h2>
+          <p>Banca Biométrica</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <a href="/perfil" class="menu-item">Dashboard</a>
+        <a href="/transaccion" class="menu-item">Transferencias</a>
+        <a href="/historial" class="menu-item active">Historial</a>
+        <a href="/seguridad" class="menu-item">Seguridad</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/" class="logout-link" id="logoutBtn">Cerrar sesión</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="security-header">
+        <h1>Historial de Transacciones</h1>
+        <p>Consulte todas sus transacciones realizadas</p>
+      </header>
+
+      <section class="history-filters-card">
+        <div class="history-filter-grid">
+          <input type="text" id="searchInput" class="history-input" placeholder="Buscar por origen, destino o descripción...">
+
+          <select id="estadoFilter" class="history-select">
+            <option value="">Todos los estados</option>
+            <option value="APROBADA">Aprobada</option>
+            <option value="RECHAZADA">Rechazada</option>
+            <option value="PENDIENTE">Pendiente</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="transactions-section">
+        <div id="historyContainer" class="transactions-list"></div>
+      </section>
+    </main>
+
+  </div>
+  <button id="floatingLogout" class="floating-logout">
+  ⏻ Cerrar sesión
+</button>
+
+
+  <script src="{{ url_for('static', filename='js/historial.js') }}"></script>
+
+</body>
+</html>

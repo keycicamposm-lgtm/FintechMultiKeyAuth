@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seguridad - SecureBank</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="bank-body">
+
+  <div class="bank-layout">
+
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🔐</div>
+        <div>
+          <h2>SecureBank</h2>
+          <p>Banca Biométrica</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <a href="/perfil" class="menu-item">Dashboard</a>
+        <a href="/transaccion" class="menu-item">Transferencias</a>
+        <a href="/historial" class="menu-item">Historial</a>
+        <a href="/seguridad" class="menu-item active">Seguridad</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/" class="logout-link" id="logoutBtn">Cerrar sesión</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="security-header">
+        <h1>Seguridad Biométrica</h1>
+        <p>Administre sus métodos de autenticación biométrica</p>
+      </header>
+
+      <section class="security-level-card">
+        <div class="security-level-icon">🔐</div>
+        <div class="security-level-content">
+          <div class="security-level-top">
+            <div>
+              <h2>Nivel de Seguridad</h2>
+              <p id="securityDescription">Cargando estado biométrico...</p>
+            </div>
+            <span id="securityBadge" class="security-badge">Bajo</span>
+          </div>
+
+          <div class="security-progress">
+            <div id="progressFirma" class="security-progress-bar"></div>
+            <div id="progressVoz" class="security-progress-bar"></div>
+            <div id="progressRostro" class="security-progress-bar"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="security-method-card">
+        <div class="security-method-icon">✍️</div>
+        <div class="security-method-content">
+          <div class="security-method-title">
+            <h3>Firma Digital</h3>
+            <span id="estadoFirma" class="security-state">No registrado</span>
+          </div>
+          <p>Autenticación mediante firma manuscrita digitalizada en pantalla.</p>
+          <div class="security-preview">
+            <img id="previewFirma" alt="Firma registrada">
+          </div>
+        </div>
+      </section>
+
+      <section class="security-method-card">
+        <div class="security-method-icon">🎤</div>
+        <div class="security-method-content">
+          <div class="security-method-title">
+            <h3>Reconocimiento de Voz</h3>
+            <span id="estadoVoz" class="security-state">No registrado</span>
+          </div>
+          <p>Verificación de identidad mediante patrones de voz únicos.</p>
+          <div class="security-preview">
+            <audio id="previewVoz" controls></audio>
+          </div>
+        </div>
+      </section>
+
+      <section class="security-method-card">
+        <div class="security-method-icon">🙂</div>
+        <div class="security-method-content">
+          <div class="security-method-title">
+            <h3>Reconocimiento Facial</h3>
+            <span id="estadoRostro" class="security-state">No registrado</span>
+          </div>
+          <p>Detección y verificación facial en tiempo real con cámara.</p>
+          <div class="security-preview">
+            <img id="previewRostro" alt="Rostro registrado">
+          </div>
+        </div>
+      </section>
+      <section class="security-request-card">
+  <div class="security-request-header">
+    <h2>Solicitar actualización biométrica</h2>
+    <p>
+      Si necesita modificar su firma, voz o rostro, puede enviar una solicitud
+      al administrador para habilitar un nuevo registro.
+    </p>
+  </div>
+
+  <div class="security-request-actions">
+    <button class="request-btn" data-type="firma">Solicitar nueva firma</button>
+    <button class="request-btn" data-type="voz">Solicitar nueva voz</button>
+    <button class="request-btn" data-type="rostro">Solicitar nuevo rostro</button>
+  </div>
+
+  <div id="requestMessage" class="request-message"></div>
+</section>
+
+    </main>
+
+  </div>
+  <button id="floatingLogout" class="floating-logout">
+  ⏻ Cerrar sesión
+</button>
+
+
+  <script src="{{ url_for('static', filename='js/seguridad.js') }}"></script>
+</body>
+</html>

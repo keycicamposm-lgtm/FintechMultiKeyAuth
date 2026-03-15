@@ -3,57 +3,87 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ejecutar transacción</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}"></head>
-<body>
+  <title>Transferencias - SecureBank</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="bank-body">
 
-  <div class="container">
-    <div class="card transaction-card">
-      <h2>Ejecutar transacción bancaria</h2>
-      <p class="subtitle">
-        Ingrese los datos de la operación. Luego el sistema validará el nivel de seguridad requerido.
-      </p>
+  <div class="bank-layout">
 
-      <div class="profile-info">
-        <p><strong>Usuario:</strong> <span id="txNombreUsuario"></span></p>
-        <p><strong>Cédula:</strong> <span id="txCedulaUsuario"></span></p>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🔐</div>
+        <div>
+          <h2>SecureBank</h2>
+          <p>Banca Biométrica</p>
+        </div>
       </div>
 
-      <form id="transactionForm">
+      <nav class="sidebar-menu">
+        <a href="/perfil" class="menu-item">Dashboard</a>
+        <a href="/transaccion" class="menu-item active">Transferencias</a>
+        <a href="/historial" class="menu-item">Historial</a>
+        <a href="/seguridad" class="menu-item">Seguridad</a>
+      </nav>
 
-        <div class="form-group">
-          <label for="cuentaDestino">Cuenta destino</label>
-          <input type="text" id="cuentaDestino" required>
-        </div>
-
-        <div class="form-group">
-          <label for="monto">Monto</label>
-          <input type="number" id="monto" min="1" required>
-        </div>
-
-        <div class="form-group">
-          <label for="descripcion">Descripción</label>
-          <input type="text" id="descripcion" required>
-        </div>
-
-        <div class="advice-box">
-          Política del sistema:
-          <br>
-          - Transacciones hasta ₡100000: autenticación estándar.
-          <br>
-          - Transacciones mayores a ₡100000: autenticación reforzada.
-        </div>
-
-        <button type="submit" class="btn primary">Continuar transacción</button>
-      </form>
-
-      <div class="profile-buttons">
-        <a href="http://127.0.0.1:5000/perfil" class="btn secondary">Volver al perfil</a>
+      <div class="sidebar-footer">
+        <a href="/" class="logout-link" id="logoutBtn">Cerrar sesión</a>
       </div>
-    </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="security-header">
+        <h1>Nueva Transferencia</h1>
+        <p>Realice una transferencia bancaria desde su cuenta principal</p>
+      </header>
+
+      <section class="security-method-card">
+        <div class="security-method-content">
+          <div class="security-method-title">
+            <h3>Datos de la cuenta origen</h3>
+          </div>
+
+          <div class="account-info">
+            <p><strong>Nombre:</strong> <span id="txNombreUsuario"></span></p>
+            <p><strong>Cédula:</strong> <span id="txCedulaUsuario"></span></p>
+            <p><strong>Cuenta origen:</strong> <span id="txCuentaOrigen"></span></p>
+            <p><strong>Saldo disponible:</strong> ₡<span id="txSaldoDisponible"></span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="security-method-card">
+        <div class="security-method-content">
+          <div class="security-method-title">
+            <h3>Datos de la transferencia</h3>
+          </div>
+
+          <form id="transactionForm" class="bank-form">
+            <div class="form-group">
+              <label for="cuentaDestino">Cuenta destino</label>
+              <input type="text" id="cuentaDestino" required>
+            </div>
+
+            <div class="form-group">
+              <label for="monto">Monto</label>
+              <input type="number" id="monto" min="1" required>
+            </div>
+
+            <div class="form-group">
+              <label for="descripcion">Descripción</label>
+              <input type="text" id="descripcion" required>
+            </div>
+
+            <button type="submit" class="action-btn">Continuar transferencia</button>
+          </form>
+
+          <div id="transactionMessage" class="request-message"></div>
+        </div>
+      </section>
+    </main>
+
   </div>
 
-  <script src="{{ url_for('static', filename='js/registro.js') }}"></script>
-  <script src="js/transaccion.js"></script>
+  <script src="{{ url_for('static', filename='js/transaccion.js') }}"></script>
 </body>
 </html>

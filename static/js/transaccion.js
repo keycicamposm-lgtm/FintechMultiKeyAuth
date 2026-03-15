@@ -1,15 +1,20 @@
-const loggedUser = JSON.parse(localStorage.getItem("loggedUser"));
+const user = JSON.parse(localStorage.getItem("loggedUser"));
 
-if (!loggedUser) {
-  window.location.href = "login.html";
+if (!user) {
+  window.location.href = "/login";
 }
 
-document.getElementById("txNombreUsuario").textContent = loggedUser.nombre;
-document.getElementById("txCedulaUsuario").textContent = loggedUser.cedula;
+document.getElementById("txNombreUsuario").textContent = user.nombre || "";
+document.getElementById("txCedulaUsuario").textContent = user.cedula || "";
+document.getElementById("txCuentaOrigen").textContent = user.numero_cuenta || "";
+document.getElementById("txSaldoDisponible").textContent =
+  Number(user.saldo).toLocaleString("es-CR");
+
 
 const form = document.getElementById("transactionForm");
+const transactionMessage = document.getElementById("transactionMessage");
 
-form.addEventListener("submit", function (e) {
+form.addEventListener("submit", async function (e) {
   e.preventDefault();
 
   const cuentaDestino = document.getElementById("cuentaDestino").value.trim();
@@ -17,35 +22,86 @@ form.addEventListener("submit", function (e) {
   const descripcion = document.getElementById("descripcion").value.trim();
 
   if (!cuentaDestino || !descripcion || isNaN(monto) || monto <= 0) {
-    alert("Debe completar correctamente todos los campos de la transacción.");
+    transactionMessage.textContent = "Complete correctamente todos los campos.";
     return;
   }
+  if (cuentaDestino === user.numero_cuenta) {
+  transactionMessage.textContent = "No puede transferirse dinero a su misma cuenta.";
+  return;
+}
 
-  const tipoAutenticacion = monto > 100000 ? "REFORZADA" : "ESTANDAR";
 
-  const transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+  try {
+    const response = await fetch("/api/transaccion", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        cuenta_origen: user.numero_cuenta,
+        cuenta_destino: cuentaDestino,
+        monto: monto,
+        descripcion: descripcion
 
-  const nuevaTransaccion = {
-    id: `TX-${Date.now()}`,
-    cedula: loggedUser.cedula,
-    nombre: loggedUser.nombre,
-    cuentaDestino: cuentaDestino,
-    monto: monto,
-    descripcion: descripcion,
-    tipoAutenticacion: tipoAutenticacion,
-    estado: "PENDIENTE",
-    fecha: new Date().toLocaleString()
-  };
+      })
+    
+    });
 
-  transactions.push(nuevaTransaccion);
-  localStorage.setItem("transactions", JSON.stringify(transactions));
-  localStorage.setItem("currentTransaction", JSON.stringify(nuevaTransaccion));
+    const data = await response.json();
+    
 
-  if (tipoAutenticacion === "REFORZADA") {
-    alert("Transacción crítica detectada. En el siguiente paso se solicitará autenticación reforzada.");
-  } else {
-    alert("Transacción registrada. En el siguiente paso se solicitará autenticación estándar.");
-  }
+    if (!response.ok) {
+  transactionMessage.textContent = data.error || "No se pudo realizar la transferencia.";
+  return;
+}
 
-  window.location.href = "autenticacion.html";
+transactionMessage.textContent = "Transferencia realizada correctamente.";
+
+const updatedUser = {
+  ...user,
+  saldo: data.saldo_actual
+};
+
+localStorage.setItem("loggedUser", JSON.stringify(updatedUser));
+
+const notificationKey = `notifications_${user.cedula}`;
+const existingNotifications = JSON.parse(localStorage.getItem(notificationKey)) || [];
+
+existingNotifications.unshift({
+  title: "Transferencia realizada",
+  text: `Se realizó una transferencia por ₡${Number(monto).toLocaleString("es-CR")} a la cuenta ${cuentaDestino}.`,
+  time: "Reciente"
 });
+
+localStorage.setItem(notificationKey, JSON.stringify(existingNotifications));
+
+setTimeout(() => {
+  window.location.href = "/perfil";
+}, 1200);
+
+  } catch (error) {
+    console.error("Error en transferencia:", error);
+    transactionMessage.textContent = "Error conectando con el servidor.";
+  }
+});
+
+const logoutBtn = document.getElementById("logoutBtn");
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", () => {
+    localStorage.removeItem("loggedUser");
+  });
+}
+const floatingLogout = document.getElementById("floatingLogout");
+
+if (floatingLogout) {
+  floatingLogout.addEventListener("click", () => {
+
+    const confirmLogout = confirm("¿Desea cerrar sesión?");
+
+    if (!confirmLogout) return;
+
+    localStorage.removeItem("loggedUser");
+
+    window.location.href = "/";
+  });
+}

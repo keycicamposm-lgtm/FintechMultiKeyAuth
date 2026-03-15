@@ -2,52 +2,98 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Perfil del usuario</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - SecureBank</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
-<body>
+<body class="bank-body">
 
-<div class="container">
-  <div class="card profile-card">
+  <div class="bank-layout">
 
-    <h2>Perfil del usuario</h2>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🔐</div>
+        <div>
+          <h2>SecureBank</h2>
+          <p>Banca Biométrica</p>
+        </div>
+      </div>
 
-    <div class="profile-info">
-      <p><strong>Cédula:</strong> <span id="perfilCedula"></span></p>
-      <p><strong>Nombre:</strong> <span id="perfilNombre"></span></p>
-      <p><strong>Correo:</strong> <span id="perfilCorreo"></span></p>
-      <p><strong>Número de cuenta:</strong> <span id="perfilCuenta"></span></p>
-      <p><strong>Saldo:</strong> ₡<span id="perfilSaldo"></span></p>
+      <nav class="sidebar-menu">
+        <a href="/perfil" class="menu-item active">Dashboard</a>
+        <a href="/transaccion" class="menu-item">Transferencias</a>
+        <a href="/historial" class="menu-item">Historial</a>
+        <a href="/seguridad" class="menu-item">Seguridad</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/" class="logout-link" id="logoutBtn">Cerrar sesión</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1>Dashboard</h1>
+          <p class="topbar-subtitle">Resumen de su cuenta y actividad reciente</p>
+        </div>
+        <div class="topbar-actions">
+  <div class="notification-wrapper">
+    <button id="notificationBell" class="notification-bell">
+      🔔
+      <span id="notificationCount" class="notification-count">0</span>
+    </button>
+
+    <div id="notificationPanel" class="notification-panel hidden">
+      <div class="notification-panel-header">
+  <h3>Notificaciones</h3>
+  <button id="clearNotifications" class="clear-notifications-btn">Limpiar</button>
+</div>
+      <div id="notificationList" class="notification-list">
+        <div class="notification-empty">No hay notificaciones.</div>
+      </div>
     </div>
+  </div>
 
-    <div class="profile-section">
-      <h3>Firma registrada</h3>
-      <img id="perfilFirma" alt="Firma registrada">
-    </div>
+  <a href="/transaccion" class="action-btn">Nueva transferencia</a>
+</div>
+      </header>
 
-    <div class="profile-section">
-      <h3>Rostro registrado</h3>
-      <img id="perfilRostro" alt="Rostro registrado">
-    </div>
+      <section class="balance-card">
+        <div class="balance-header">
+          <span>Balance Total</span>
+        </div>
+        <h2>₡<span id="perfilSaldo">0</span></h2>
+        <p>Protegido con autenticación biométrica</p>
+      </section>
 
-    <div class="profile-section">
-      <h3>Voz registrada</h3>
-      <audio id="perfilVoz" controls></audio>
-    </div>
+      <section class="account-section">
+        <h2>Mi cuenta</h2>
 
-    <div class="profile-buttons">
-      <a href="/transaccion" class="btn primary">Ejecutar transacción</a>
-      <a href="/" class="btn secondary" id="logoutBtn">Cerrar sesión</a>
-    </div>
+        <div class="account-card">
+          <div class="account-info">
+            <p><strong>Nombre:</strong> <span id="perfilNombre"></span></p>
+            <p><strong>Cédula:</strong> <span id="perfilCedula"></span></p>
+            <p><strong>Correo:</strong> <span id="perfilCorreo"></span></p>
+            <p><strong>Número de cuenta:</strong> <span id="perfilCuenta"></span></p>
+          </div>
+        </div>
+      </section>
 
-    <div class="profile-section">
-      <h3>Historial de transacciones</h3>
-      <div id="transactionsContainer" class="transactions-container"></div>
-    </div>
+      <section class="transactions-section" id="transaccionesRecientes">
+        <div class="section-header">
+          <h2>Transacciones recientes</h2>
+        </div>
+
+        <div id="transactionsContainer" class="transactions-list"></div>
+      </section>
+    </main>
 
   </div>
-</div>
+<button id="floatingLogout" class="floating-logout">
+  ⏻ Cerrar sesión
+</button>
 
-<script src="{{ url_for('static', filename='js/perfil.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/perfil.js') }}"></script>
 </body>
 </html>

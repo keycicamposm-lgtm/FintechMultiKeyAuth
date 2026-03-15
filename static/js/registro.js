@@ -300,3 +300,17 @@ form.addEventListener("submit", async function (e) {
     alert("Error conectando con el servidor.");
   }
 });
+const floatingLogout = document.getElementById("floatingLogout");
+
+if (floatingLogout) {
+  floatingLogout.addEventListener("click", () => {
+
+    const confirmLogout = confirm("¿Desea cerrar sesión?");
+
+    if (!confirmLogout) return;
+
+    localStorage.removeItem("loggedUser");
+
+    window.location.href = "/";
+  });
+}
