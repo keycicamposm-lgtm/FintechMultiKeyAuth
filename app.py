@@ -48,6 +48,9 @@ def guardar_base64_archivo(data_url, destino):
 def home():
     return render_template("index.html")
 
+@app.route("/admin")
+def admin_page():
+    return render_template("admin.html")
 
 @app.route("/login")
 def login_page():
@@ -495,6 +498,223 @@ def limpiar_notificaciones(cedula):
 
     except Exception as e:
         return jsonify({"error": f"Error limpiando notificaciones: {str(e)}"}), 500
+    
+@app.route("/api/admin/usuarios")
+def admin_usuarios():
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            SELECT u.cedula, u.nombre, u.correo, u.rol, u.activo,
+                   c.numero_cuenta, c.saldo, c.estado
+            FROM usuarios u
+            LEFT JOIN cuentas c ON u.cedula = c.cedula_usuario
+            ORDER BY u.nombre ASC
+        """)
+
+        rows = cursor.fetchall()
+        conn.close()
+
+        usuarios = []
+        for row in rows:
+            usuarios.append({
+                "cedula": row["cedula"],
+                "nombre": row["nombre"],
+                "correo": row["correo"],
+                "rol": row["rol"],
+                "activo": row["activo"],
+                "numero_cuenta": row["numero_cuenta"],
+                "saldo": row["saldo"],
+                "estado_cuenta": row["estado"]
+            })
+
+        return jsonify(usuarios), 200
+
+    except Exception as e:
+        return jsonify({"error": f"Error obteniendo usuarios: {str(e)}"}), 500
+
+
+@app.route("/api/admin/solicitudes")
+def admin_solicitudes():
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            SELECT s.id, s.cedula, s.tipo, s.estado, s.fecha, u.nombre
+            FROM solicitudes_biometricas s
+            LEFT JOIN usuarios u ON s.cedula = u.cedula
+            ORDER BY s.fecha DESC
+        """)
+
+        rows = cursor.fetchall()
+        conn.close()
+
+        solicitudes = []
+        for row in rows:
+            solicitudes.append({
+                "id": row["id"],
+                "cedula": row["cedula"],
+                "nombre": row["nombre"],
+                "tipo": row["tipo"],
+                "estado": row["estado"],
+                "fecha": row["fecha"]
+            })
+
+        return jsonify(solicitudes), 200
+
+    except Exception as e:
+        return jsonify({"error": f"Error obteniendo solicitudes: {str(e)}"}), 500
+    
+@app.route("/api/admin/solicitudes/<int:solicitud_id>/aprobar", methods=["POST"])
+def aprobar_solicitud(solicitud_id):
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            SELECT cedula, tipo, estado
+            FROM solicitudes_biometricas
+            WHERE id = ?
+        """, (solicitud_id,))
+        solicitud = cursor.fetchone()
+
+        if not solicitud:
+            conn.close()
+            return jsonify({"error": "Solicitud no encontrada."}), 404
+
+        cursor.execute("""
+            UPDATE solicitudes_biometricas
+            SET estado = 'aprobada'
+            WHERE id = ?
+        """, (solicitud_id,))
+
+        cursor.execute("""
+            INSERT INTO notificaciones (cedula_usuario, titulo, mensaje)
+            VALUES (?, ?, ?)
+        """, (
+            solicitud["cedula"],
+            "Solicitud biométrica aprobada",
+            f"El administrador aprobó la actualización de su {solicitud['tipo']}."
+        ))
+
+        conn.commit()
+        conn.close()
+
+        return jsonify({"success": True, "message": "Solicitud aprobada correctamente."}), 200
+
+    except Exception as e:
+        return jsonify({"error": f"Error aprobando solicitud: {str(e)}"}), 500
+
+
+@app.route("/api/admin/solicitudes/<int:solicitud_id>/rechazar", methods=["POST"])
+def rechazar_solicitud(solicitud_id):
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            SELECT cedula, tipo, estado
+            FROM solicitudes_biometricas
+            WHERE id = ?
+        """, (solicitud_id,))
+        solicitud = cursor.fetchone()
+
+        if not solicitud:
+            conn.close()
+            return jsonify({"error": "Solicitud no encontrada."}), 404
+
+        cursor.execute("""
+            UPDATE solicitudes_biometricas
+            SET estado = 'rechazada'
+            WHERE id = ?
+        """, (solicitud_id,))
+
+        cursor.execute("""
+            INSERT INTO notificaciones (cedula_usuario, titulo, mensaje)
+            VALUES (?, ?, ?)
+        """, (
+            solicitud["cedula"],
+            "Solicitud biométrica rechazada",
+            f"El administrador rechazó la actualización de su {solicitud['tipo']}."
+        ))
+
+        conn.commit()
+        conn.close()
+
+        return jsonify({"success": True, "message": "Solicitud rechazada correctamente."}), 200
+
+    except Exception as e:
+        return jsonify({"error": f"Error rechazando solicitud: {str(e)}"}), 500
+
+
+@app.route("/api/admin/usuarios/<cedula>/desactivar", methods=["POST"])
+def desactivar_usuario(cedula):
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("SELECT cedula FROM usuarios WHERE cedula = ?", (cedula,))
+        usuario = cursor.fetchone()
+
+        if not usuario:
+            conn.close()
+            return jsonify({"error": "Usuario no encontrado."}), 404
+
+        cursor.execute("""
+            UPDATE usuarios
+            SET activo = 0
+            WHERE cedula = ?
+        """, (cedula,))
+
+        cursor.execute("""
+            UPDATE cuentas
+            SET estado = 'INACTIVA'
+            WHERE cedula_usuario = ?
+        """, (cedula,))
+
+        conn.commit()
+        conn.close()
+
+        return jsonify({"success": True, "message": "Usuario desactivado correctamente."}), 200
+
+    except Exception as e:
+        return jsonify({"error": f"Error desactivando usuario: {str(e)}"}), 500
+
+
+@app.route("/api/admin/usuarios/<cedula>/activar", methods=["POST"])
+def activar_usuario(cedula):
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("SELECT cedula FROM usuarios WHERE cedula = ?", (cedula,))
+        usuario = cursor.fetchone()
+
+        if not usuario:
+            conn.close()
+            return jsonify({"error": "Usuario no encontrado."}), 404
+
+        cursor.execute("""
+            UPDATE usuarios
+            SET activo = 1
+            WHERE cedula = ?
+        """, (cedula,))
+
+        cursor.execute("""
+            UPDATE cuentas
+            SET estado = 'ACTIVA'
+            WHERE cedula_usuario = ?
+        """, (cedula,))
+
+        conn.commit()
+        conn.close()
+
+        return jsonify({"success": True, "message": "Usuario activado correctamente."}), 200
+
+    except Exception as e:
+        return jsonify({"error": f"Error activando usuario: {str(e)}"}), 500
 
 if __name__ == "__main__":
     init_folders()

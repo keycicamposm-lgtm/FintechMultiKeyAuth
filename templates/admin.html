@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - SecureBank</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="bank-body">
+
+  <div class="bank-layout">
+
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <h2>SecureBank</h2>
+          <p>Panel Administrador</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <a href="/admin" class="menu-item active">Dashboard Admin</a>
+        <a href="#usuarios" class="menu-item">Usuarios</a>
+        <a href="#solicitudes" class="menu-item">Solicitudes</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/" class="logout-link" id="logoutBtn">Cerrar sesión</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="security-header">
+        <h1>Panel de Administración</h1>
+        <p>Gestione usuarios, cuentas y solicitudes biométricas</p>
+      </header>
+
+      <section class="admin-summary-grid">
+        <div class="admin-summary-card">
+          <h3>Total usuarios</h3>
+          <p id="adminTotalUsuarios">0</p>
+        </div>
+
+        <div class="admin-summary-card">
+          <h3>Usuarios activos</h3>
+          <p id="adminUsuariosActivos">0</p>
+        </div>
+
+        <div class="admin-summary-card">
+          <h3>Solicitudes pendientes</h3>
+          <p id="adminSolicitudesPendientes">0</p>
+        </div>
+      </section>
+
+      <section class="admin-section" id="usuarios">
+        <div class="section-header">
+          <h2>Usuarios registrados</h2>
+        </div>
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Cédula</th>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Cuenta</th>
+                <th>Saldo</th>
+                <th>Rol</th>
+                <th>Activo</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsuariosBody">
+              <tr>
+                <td colspan="8">Cargando usuarios...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-section" id="solicitudes">
+        <div class="section-header">
+          <h2>Solicitudes biométricas</h2>
+        </div>
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Cédula</th>
+                <th>Nombre</th>
+                <th>Tipo</th>
+                <th>Estado</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="adminSolicitudesBody">
+              <tr>
+                <td colspan="7">Cargando solicitudes...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <button id="floatingLogout" class="floating-logout">⏻ Cerrar sesión</button>
+
+  <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>
