@@ -2,80 +2,75 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Autenticación de transacción</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autenticación - SecureBank</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 </head>
+<body class="bank-body">
 
-<body>
+  <div class="bank-layout">
 
-<div class="container">
-  <div class="card auth-card">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🔐</div>
+        <div>
+          <h2>SecureBank</h2>
+          <p>Autenticación</p>
+        </div>
+      </div>
 
-    <h2>Autenticación de seguridad</h2>
+      <nav class="sidebar-menu">
+        <a href="/perfil" class="menu-item">Dashboard</a>
+        <a href="/transaccion" class="menu-item active">Transferencias</a>
+        <a href="/historial" class="menu-item">Historial</a>
+        <a href="/seguridad" class="menu-item">Seguridad</a>
+      </nav>
 
-    <p class="subtitle">
-      Para aprobar la transacción el sistema requiere validación biométrica.
-    </p>
+      <div class="sidebar-footer">
+        <a href="/" class="logout-link" id="logoutBtn">Cerrar sesión</a>
+      </div>
+    </aside>
 
-    <div id="authInfo"></div>
+    <main class="main-content">
+      <header class="security-header">
+        <h1>Autenticación facial</h1>
+        <p>Confirme su identidad antes de ejecutar la transferencia</p>
+      </header>
 
-    <div class="form-group">
+      <section class="security-method-card">
+        <div class="security-method-content">
+          <div class="security-method-title">
+            <h3>Comparación facial</h3>
+          </div>
 
-      <label>Confirmar firma</label>
-      <canvas id="authSignatureCanvas" width="500" height="200"></canvas>
+          <p id="authTransactionInfo">Preparando datos de la transacción...</p>
 
-      <button id="clearAuthSignature" class="btn secondary small-btn">
-        Limpiar firma
-      </button>
+          <div class="advice-box">
+            Mire de frente a la cámara, en un lugar bien iluminado, con el rostro completo visible.
+          </div>
 
-    </div>
+          <video id="authVideo" autoplay playsinline width="500" height="320"></video>
+          <canvas id="authFaceCanvas" style="display:none;"></canvas>
 
-    <div class="form-group">
+          <div class="capture-buttons">
+            <button type="button" class="btn secondary small-btn" id="startAuthCamera">
+              Activar cámara
+            </button>
+            <button type="button" class="btn primary small-btn" id="captureAuthFace">
+              Capturar y validar rostro
+            </button>
+          </div>
 
-      <label>Capturar rostro</label>
+          <img id="authFacePreview" alt="Vista previa del rostro" style="display:none;">
 
-      <video id="authVideo" autoplay></video>
-
-      <button id="startAuthCamera" class="btn secondary small-btn">
-        Activar cámara
-      </button>
-
-      <button id="captureAuthFace" class="btn primary small-btn">
-        Capturar rostro
-      </button>
-
-      <img id="authFacePreview">
-
-    </div>
-
-    <div class="form-group" id="voiceSection">
-
-      <label>Confirmar voz</label>
-
-      <button id="startAuthVoice" class="btn secondary small-btn">
-        Grabar voz
-      </button>
-
-      <button id="stopAuthVoice" class="btn primary small-btn">
-        Detener grabación
-      </button>
-
-      <audio id="authVoicePreview" controls></audio>
-
-    </div>
-
-    <button id="validateAuth" class="btn primary">
-      Validar autenticación
-    </button>
+          <div id="authMessage" class="request-message"></div>
+        </div>
+      </section>
+    </main>
 
   </div>
-</div>
-<script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
-<script src="js/autenticacion.js"></script>
-<script src="{{ url_for('static', filename='js/registro.js') }}"></script>
-<button id="floatingLogout" class="floating-logout">
-  ⏻ Cerrar sesión
-</button>
 
+  <script src="{{ url_for('static', filename='js/autenticacion.js') }}"></script>
 </body>
 </html>

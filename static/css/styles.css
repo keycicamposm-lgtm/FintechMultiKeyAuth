@@ -1212,3 +1212,26 @@ body.bank-body {
   background: rgba(245, 158, 11, 0.18);
   color: #fbbf24;
 }
+/* =========================
+   AUTENTICACIÓN
+   ========================= */
+#authVideo {
+  width: 100%;
+  max-width: 500px;
+  height: 320px;
+  background: #000;
+  border-radius: 16px;
+  border: 2px solid rgba(203, 213, 225, 0.15);
+  object-fit: cover;
+  display: block;
+  margin-top: 12px;
+}
+
+#authFacePreview {
+  width: 100%;
+  max-width: 320px;
+  margin-top: 14px;
+  border-radius: 16px;
+  border: 2px solid rgba(203, 213, 225, 0.15);
+  background: white;
+}
